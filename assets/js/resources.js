@@ -10,7 +10,25 @@
 
   var grid = document.querySelector("[data-collection-grid]");
   var dialog = document.querySelector("[data-video-dialog]");
+  var pauseOtherVideos = function (activeVideo) {
+    if (typeof document.querySelectorAll !== "function") return;
+    var videos = document.querySelectorAll("video");
+    for (var i = 0; i < videos.length; i += 1) {
+      var video = videos[i];
+      if (video !== activeVideo && typeof video.pause === "function") {
+        video.pause();
+      }
+    }
+  };
 
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("play", function (event) {
+      var target = event && event.target;
+      if (target && target.tagName === "VIDEO") {
+        pauseOtherVideos(target);
+      }
+    }, true);
+  }
   // Player dialog: one shared <dialog> for every card on the page.
   if (dialog) {
     var dlgVideo = dialog.querySelector("video");
@@ -25,6 +43,7 @@
       var yt = btn.getAttribute("data-youtube-id") || "";
       dlgTitle.textContent = btn.getAttribute("data-title") || "";
       if (yt) {
+        pauseOtherVideos(null);
         dlgVideo.pause();
         dlgVideo.removeAttribute("src");
         dlgVideo.innerHTML = "";
